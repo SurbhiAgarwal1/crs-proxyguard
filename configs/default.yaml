@@ -1,0 +1,22 @@
+# Default local standalone configuration for crs-proxyguard
+campaign_name: "proxyguard-phase3-smoke"
+seed: 42
+output_dir: "reports"
+mode: "standalone"  # "standalone" or "oss-crs"
+
+target:
+  name: "nginx"
+  nginx_version: "1.27-alpine"
+  image_name: "crs-proxyguard-nginx:1.27-alpine"
+  container_name: "crs-proxyguard-nginx-target"
+  host: "127.0.0.1"
+  http2_port: 18080
+  health_port: 18081
+  startup_timeout_seconds: 15.0
+  request_timeout_seconds: 3.0
+  manage_container: true
+
+llm:
+  enabled: false
+  provider: null
+  model: null

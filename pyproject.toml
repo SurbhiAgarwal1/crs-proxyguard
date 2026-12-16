@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crs-proxyguard"
+version = "0.1.0"
+description = "A specialized Cyber Reasoning System prototype for reverse proxy (NGINX) vulnerability discovery, aligned with OpenSSF OSS-CRS."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+dependencies = [
+    "pydantic>=2.0,<3.0",
+    "pyyaml>=6.0,<7.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0,<9.0",
+]
+
+[project.scripts]
+crs-proxyguard = "crs.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["crs*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
