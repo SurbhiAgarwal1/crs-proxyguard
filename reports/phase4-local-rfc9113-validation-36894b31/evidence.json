@@ -1,0 +1,1004 @@
+{
+  "campaign_id": "phase4-local-rfc9113-validation-36894b31",
+  "target": {
+    "target_name": "local-rfc9113-validator-fixture",
+    "nginx_version": "local-fixture-docker-stopped",
+    "image_name": "crs-proxyguard-nginx:1.27-alpine",
+    "container_name": "crs-proxyguard-nginx-target",
+    "container_id": null,
+    "host": "127.0.0.1",
+    "http2_port": 51604,
+    "health_port": 51604,
+    "healthy": false,
+    "config_snippet": null,
+    "worker_pids": []
+  },
+  "classification_counts": {
+    "clean_pass": 4,
+    "expected_protocol_anomaly": 18
+  },
+  "records": [
+    {
+      "test_id": "h2-base-001",
+      "test_name": "valid_preface_and_settings",
+      "category": "http2-baseline",
+      "objective": "Valid RFC 9113 connection preface + empty SETTINGS frame.",
+      "expected_behavior": "Server sends SETTINGS frame and stays healthy.",
+      "target_endpoint": "127.0.0.1:51604",
+      "target_version": "local-fixture-docker-stopped",
+      "input_payload_file": "corpus/h2-base-001.bin",
+      "input_bytes_sent": 33,
+      "execution_outcome": "pass",
+      "detection_classification": "clean_pass",
+      "duration_ms": 2.11,
+      "bytes_received": 18,
+      "http2_frames_received": [
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 1,
+          "stream_id": 0,
+          "length": 0
+        }
+      ],
+      "error_message": null,
+      "target_healthy_after": null,
+      "target_logs_excerpt": "",
+      "reproduction_command": "python -m crs replay --corpus reports\\phase4-local-rfc9113-validation-36894b31\\corpus --test-id h2-base-001 --host 127.0.0.1 --port 51604",
+      "timestamp": "2026-12-16T10:24:26.342448+00:00"
+    },
+    {
+      "test_id": "h2-base-002",
+      "test_name": "valid_get_request_stream_1",
+      "category": "http2-baseline",
+      "objective": "Valid HTTP/2 GET / request using HPACK-encoded pseudo-headers on stream 1.",
+      "expected_behavior": "Server responds with HEADERS (:status 200) and DATA on stream 1.",
+      "target_endpoint": "127.0.0.1:51604",
+      "target_version": "local-fixture-docker-stopped",
+      "input_payload_file": "corpus/h2-base-002.bin",
+      "input_bytes_sent": 67,
+      "execution_outcome": "pass",
+      "detection_classification": "clean_pass",
+      "duration_ms": 15.67,
+      "bytes_received": 28,
+      "http2_frames_received": [
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 1,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 1,
+          "type": "HEADERS",
+          "flags": 5,
+          "stream_id": 1,
+          "length": 1
+        }
+      ],
+      "error_message": null,
+      "target_healthy_after": null,
+      "target_logs_excerpt": "",
+      "reproduction_command": "python -m crs replay --corpus reports\\phase4-local-rfc9113-validation-36894b31\\corpus --test-id h2-base-002 --host 127.0.0.1 --port 51604",
+      "timestamp": "2026-12-16T10:24:26.358423+00:00"
+    },
+    {
+      "test_id": "h2-base-003",
+      "test_name": "valid_ping_roundtrip",
+      "category": "http2-baseline",
+      "objective": "Valid 8-byte PING frame on stream 0 after SETTINGS.",
+      "expected_behavior": "Server responds with PING ACK carrying identical 8-byte payload.",
+      "target_endpoint": "127.0.0.1:51604",
+      "target_version": "local-fixture-docker-stopped",
+      "input_payload_file": "corpus/h2-base-003.bin",
+      "input_bytes_sent": 50,
+      "execution_outcome": "pass",
+      "detection_classification": "clean_pass",
+      "duration_ms": 14.54,
+      "bytes_received": 35,
+      "http2_frames_received": [
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 1,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 6,
+          "type": "PING",
+          "flags": 1,
+          "stream_id": 0,
+          "length": 8
+        }
+      ],
+      "error_message": null,
+      "target_healthy_after": null,
+      "target_logs_excerpt": "",
+      "reproduction_command": "python -m crs replay --corpus reports\\phase4-local-rfc9113-validation-36894b31\\corpus --test-id h2-base-003 --host 127.0.0.1 --port 51604",
+      "timestamp": "2026-12-16T10:24:26.373241+00:00"
+    },
+    {
+      "test_id": "h2-frame-001",
+      "test_name": "settings_on_nonzero_stream",
+      "category": "http2-frame-parsing",
+      "objective": "SETTINGS frame with stream_id=1 (RFC 9113 Sec 6.5 violation).",
+      "expected_behavior": "Server rejects cleanly with GOAWAY PROTOCOL_ERROR.",
+      "target_endpoint": "127.0.0.1:51604",
+      "target_version": "local-fixture-docker-stopped",
+      "input_payload_file": "corpus/h2-frame-001.bin",
+      "input_bytes_sent": 42,
+      "execution_outcome": "protocol_error",
+      "detection_classification": "expected_protocol_anomaly",
+      "duration_ms": 15.46,
+      "bytes_received": 35,
+      "http2_frames_received": [
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 1,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 7,
+          "type": "GOAWAY",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 8,
+          "last_stream_id": 0,
+          "error_code": 1
+        }
+      ],
+      "error_message": null,
+      "target_healthy_after": null,
+      "target_logs_excerpt": "",
+      "reproduction_command": "python -m crs replay --corpus reports\\phase4-local-rfc9113-validation-36894b31\\corpus --test-id h2-frame-001 --host 127.0.0.1 --port 51604",
+      "timestamp": "2026-12-16T10:24:26.388916+00:00"
+    },
+    {
+      "test_id": "h2-frame-002",
+      "test_name": "settings_invalid_length_5_bytes",
+      "category": "http2-frame-parsing",
+      "objective": "SETTINGS payload of 5 bytes (must be a multiple of 6 bytes).",
+      "expected_behavior": "Server rejects cleanly with GOAWAY FRAME_SIZE_ERROR.",
+      "target_endpoint": "127.0.0.1:51604",
+      "target_version": "local-fixture-docker-stopped",
+      "input_payload_file": "corpus/h2-frame-002.bin",
+      "input_bytes_sent": 47,
+      "execution_outcome": "protocol_error",
+      "detection_classification": "expected_protocol_anomaly",
+      "duration_ms": 14.97,
+      "bytes_received": 35,
+      "http2_frames_received": [
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 1,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 7,
+          "type": "GOAWAY",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 8,
+          "last_stream_id": 0,
+          "error_code": 6
+        }
+      ],
+      "error_message": null,
+      "target_healthy_after": null,
+      "target_logs_excerpt": "",
+      "reproduction_command": "python -m crs replay --corpus reports\\phase4-local-rfc9113-validation-36894b31\\corpus --test-id h2-frame-002 --host 127.0.0.1 --port 51604",
+      "timestamp": "2026-12-16T10:24:26.404152+00:00"
+    },
+    {
+      "test_id": "h2-frame-003",
+      "test_name": "settings_ack_with_nonzero_payload",
+      "category": "http2-frame-parsing",
+      "objective": "SETTINGS frame with ACK flag set and 6-byte payload.",
+      "expected_behavior": "Server rejects cleanly with GOAWAY FRAME_SIZE_ERROR.",
+      "target_endpoint": "127.0.0.1:51604",
+      "target_version": "local-fixture-docker-stopped",
+      "input_payload_file": "corpus/h2-frame-003.bin",
+      "input_bytes_sent": 48,
+      "execution_outcome": "protocol_error",
+      "detection_classification": "expected_protocol_anomaly",
+      "duration_ms": 14.37,
+      "bytes_received": 35,
+      "http2_frames_received": [
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 1,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 7,
+          "type": "GOAWAY",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 8,
+          "last_stream_id": 0,
+          "error_code": 6
+        }
+      ],
+      "error_message": null,
+      "target_healthy_after": null,
+      "target_logs_excerpt": "",
+      "reproduction_command": "python -m crs replay --corpus reports\\phase4-local-rfc9113-validation-36894b31\\corpus --test-id h2-frame-003 --host 127.0.0.1 --port 51604",
+      "timestamp": "2026-12-16T10:24:26.418730+00:00"
+    },
+    {
+      "test_id": "h2-frame-004",
+      "test_name": "ping_invalid_payload_length",
+      "category": "http2-frame-parsing",
+      "objective": "PING frame with 4-byte payload instead of required 8 bytes.",
+      "expected_behavior": "Server rejects cleanly with GOAWAY FRAME_SIZE_ERROR.",
+      "target_endpoint": "127.0.0.1:51604",
+      "target_version": "local-fixture-docker-stopped",
+      "input_payload_file": "corpus/h2-frame-004.bin",
+      "input_bytes_sent": 46,
+      "execution_outcome": "protocol_error",
+      "detection_classification": "expected_protocol_anomaly",
+      "duration_ms": 16.07,
+      "bytes_received": 35,
+      "http2_frames_received": [
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 1,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 7,
+          "type": "GOAWAY",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 8,
+          "last_stream_id": 0,
+          "error_code": 6
+        }
+      ],
+      "error_message": null,
+      "target_healthy_after": null,
+      "target_logs_excerpt": "",
+      "reproduction_command": "python -m crs replay --corpus reports\\phase4-local-rfc9113-validation-36894b31\\corpus --test-id h2-frame-004 --host 127.0.0.1 --port 51604",
+      "timestamp": "2026-12-16T10:24:26.434994+00:00"
+    },
+    {
+      "test_id": "h2-frame-005",
+      "test_name": "padded_data_pad_length_exceeds_payload",
+      "category": "http2-frame-parsing",
+      "objective": "DATA frame with PADDED flag where pad_length (20) exceeds total payload length (4).",
+      "expected_behavior": "Server rejects cleanly with GOAWAY PROTOCOL_ERROR without buffer over-read.",
+      "target_endpoint": "127.0.0.1:51604",
+      "target_version": "local-fixture-docker-stopped",
+      "input_payload_file": "corpus/h2-frame-005.bin",
+      "input_bytes_sent": 80,
+      "execution_outcome": "protocol_error",
+      "detection_classification": "expected_protocol_anomaly",
+      "duration_ms": 1.83,
+      "bytes_received": 45,
+      "http2_frames_received": [
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 1,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 1,
+          "type": "HEADERS",
+          "flags": 5,
+          "stream_id": 1,
+          "length": 1
+        },
+        {
+          "type_code": 7,
+          "type": "GOAWAY",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 8,
+          "last_stream_id": 0,
+          "error_code": 1
+        }
+      ],
+      "error_message": null,
+      "target_healthy_after": null,
+      "target_logs_excerpt": "",
+      "reproduction_command": "python -m crs replay --corpus reports\\phase4-local-rfc9113-validation-36894b31\\corpus --test-id h2-frame-005 --host 127.0.0.1 --port 51604",
+      "timestamp": "2026-12-16T10:24:26.437100+00:00"
+    },
+    {
+      "test_id": "h2-hpack-001",
+      "test_name": "hpack_invalid_index_zero",
+      "category": "http2-hpack-parsing",
+      "objective": "HEADERS frame containing HPACK indexed header with index 0 (0x80).",
+      "expected_behavior": "Server rejects cleanly with GOAWAY COMPRESSION_ERROR.",
+      "target_endpoint": "127.0.0.1:51604",
+      "target_version": "local-fixture-docker-stopped",
+      "input_payload_file": "corpus/h2-hpack-001.bin",
+      "input_bytes_sent": 43,
+      "execution_outcome": "protocol_error",
+      "detection_classification": "expected_protocol_anomaly",
+      "duration_ms": 15.36,
+      "bytes_received": 35,
+      "http2_frames_received": [
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 1,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 7,
+          "type": "GOAWAY",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 8,
+          "last_stream_id": 0,
+          "error_code": 9
+        }
+      ],
+      "error_message": null,
+      "target_healthy_after": null,
+      "target_logs_excerpt": "",
+      "reproduction_command": "python -m crs replay --corpus reports\\phase4-local-rfc9113-validation-36894b31\\corpus --test-id h2-hpack-001 --host 127.0.0.1 --port 51604",
+      "timestamp": "2026-12-16T10:24:26.452774+00:00"
+    },
+    {
+      "test_id": "h2-hpack-002",
+      "test_name": "hpack_out_of_bounds_index",
+      "category": "http2-hpack-parsing",
+      "objective": "HEADERS frame referencing HPACK index 9999 beyond static/dynamic table.",
+      "expected_behavior": "Server rejects cleanly with GOAWAY COMPRESSION_ERROR.",
+      "target_endpoint": "127.0.0.1:51604",
+      "target_version": "local-fixture-docker-stopped",
+      "input_payload_file": "corpus/h2-hpack-002.bin",
+      "input_bytes_sent": 45,
+      "execution_outcome": "protocol_error",
+      "detection_classification": "expected_protocol_anomaly",
+      "duration_ms": 2.18,
+      "bytes_received": 35,
+      "http2_frames_received": [
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 1,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 7,
+          "type": "GOAWAY",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 8,
+          "last_stream_id": 0,
+          "error_code": 9
+        }
+      ],
+      "error_message": null,
+      "target_healthy_after": null,
+      "target_logs_excerpt": "",
+      "reproduction_command": "python -m crs replay --corpus reports\\phase4-local-rfc9113-validation-36894b31\\corpus --test-id h2-hpack-002 --host 127.0.0.1 --port 51604",
+      "timestamp": "2026-12-16T10:24:26.455246+00:00"
+    },
+    {
+      "test_id": "h2-hpack-003",
+      "test_name": "hpack_truncated_literal_value",
+      "category": "http2-hpack-parsing",
+      "objective": "HEADERS frame with literal header declaring 60-byte value but only 3 bytes present.",
+      "expected_behavior": "Server rejects cleanly with GOAWAY COMPRESSION_ERROR.",
+      "target_endpoint": "127.0.0.1:51604",
+      "target_version": "local-fixture-docker-stopped",
+      "input_payload_file": "corpus/h2-hpack-003.bin",
+      "input_bytes_sent": 52,
+      "execution_outcome": "protocol_error",
+      "detection_classification": "expected_protocol_anomaly",
+      "duration_ms": 1.8,
+      "bytes_received": 35,
+      "http2_frames_received": [
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 1,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 7,
+          "type": "GOAWAY",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 8,
+          "last_stream_id": 0,
+          "error_code": 9
+        }
+      ],
+      "error_message": null,
+      "target_healthy_after": null,
+      "target_logs_excerpt": "",
+      "reproduction_command": "python -m crs replay --corpus reports\\phase4-local-rfc9113-validation-36894b31\\corpus --test-id h2-hpack-003 --host 127.0.0.1 --port 51604",
+      "timestamp": "2026-12-16T10:24:26.457338+00:00"
+    },
+    {
+      "test_id": "h2-hpack-004",
+      "test_name": "hpack_duplicate_method_pseudo_header",
+      "category": "http2-hpack-parsing",
+      "objective": "HEADERS frame sending duplicate :method pseudo-headers on stream 1.",
+      "expected_behavior": "Server rejects malformed request with RST_STREAM/GOAWAY PROTOCOL_ERROR.",
+      "target_endpoint": "127.0.0.1:51604",
+      "target_version": "local-fixture-docker-stopped",
+      "input_payload_file": "corpus/h2-hpack-004.bin",
+      "input_bytes_sent": 68,
+      "execution_outcome": "protocol_error",
+      "detection_classification": "expected_protocol_anomaly",
+      "duration_ms": 1.75,
+      "bytes_received": 35,
+      "http2_frames_received": [
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 1,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 7,
+          "type": "GOAWAY",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 8,
+          "last_stream_id": 0,
+          "error_code": 1
+        }
+      ],
+      "error_message": null,
+      "target_healthy_after": null,
+      "target_logs_excerpt": "",
+      "reproduction_command": "python -m crs replay --corpus reports\\phase4-local-rfc9113-validation-36894b31\\corpus --test-id h2-hpack-004 --host 127.0.0.1 --port 51604",
+      "timestamp": "2026-12-16T10:24:26.459342+00:00"
+    },
+    {
+      "test_id": "h2-hpack-005",
+      "test_name": "hpack_uppercase_header_name",
+      "category": "http2-hpack-parsing",
+      "objective": "HEADERS frame with uppercase header name 'X-Upper-Test' (RFC 9113 Sec 8.2.1 violation).",
+      "expected_behavior": "Server rejects stream with PROTOCOL_ERROR.",
+      "target_endpoint": "127.0.0.1:51604",
+      "target_version": "local-fixture-docker-stopped",
+      "input_payload_file": "corpus/h2-hpack-005.bin",
+      "input_bytes_sent": 83,
+      "execution_outcome": "protocol_error",
+      "detection_classification": "expected_protocol_anomaly",
+      "duration_ms": 1.51,
+      "bytes_received": 35,
+      "http2_frames_received": [
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 1,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 7,
+          "type": "GOAWAY",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 8,
+          "last_stream_id": 0,
+          "error_code": 1
+        }
+      ],
+      "error_message": null,
+      "target_healthy_after": null,
+      "target_logs_excerpt": "",
+      "reproduction_command": "python -m crs replay --corpus reports\\phase4-local-rfc9113-validation-36894b31\\corpus --test-id h2-hpack-005 --host 127.0.0.1 --port 51604",
+      "timestamp": "2026-12-16T10:24:26.461196+00:00"
+    },
+    {
+      "test_id": "h2-hpack-006",
+      "test_name": "continuation_interrupted_by_ping",
+      "category": "http2-hpack-parsing",
+      "objective": "HEADERS without END_HEADERS followed by PING instead of CONTINUATION.",
+      "expected_behavior": "Server rejects connection with GOAWAY PROTOCOL_ERROR.",
+      "target_endpoint": "127.0.0.1:51604",
+      "target_version": "local-fixture-docker-stopped",
+      "input_payload_file": "corpus/h2-hpack-006.bin",
+      "input_bytes_sent": 84,
+      "execution_outcome": "protocol_error",
+      "detection_classification": "expected_protocol_anomaly",
+      "duration_ms": 20.13,
+      "bytes_received": 35,
+      "http2_frames_received": [
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 1,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 7,
+          "type": "GOAWAY",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 8,
+          "last_stream_id": 0,
+          "error_code": 1
+        }
+      ],
+      "error_message": null,
+      "target_healthy_after": null,
+      "target_logs_excerpt": "",
+      "reproduction_command": "python -m crs replay --corpus reports\\phase4-local-rfc9113-validation-36894b31\\corpus --test-id h2-hpack-006 --host 127.0.0.1 --port 51604",
+      "timestamp": "2026-12-16T10:24:26.481590+00:00"
+    },
+    {
+      "test_id": "h2-state-001",
+      "test_name": "headers_on_stream_zero",
+      "category": "http2-stream-state",
+      "objective": "HEADERS frame sent on connection stream 0.",
+      "expected_behavior": "Server rejects connection with GOAWAY PROTOCOL_ERROR.",
+      "target_endpoint": "127.0.0.1:51604",
+      "target_version": "local-fixture-docker-stopped",
+      "input_payload_file": "corpus/h2-state-001.bin",
+      "input_bytes_sent": 67,
+      "execution_outcome": "protocol_error",
+      "detection_classification": "expected_protocol_anomaly",
+      "duration_ms": 2.12,
+      "bytes_received": 35,
+      "http2_frames_received": [
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 1,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 7,
+          "type": "GOAWAY",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 8,
+          "last_stream_id": 0,
+          "error_code": 1
+        }
+      ],
+      "error_message": null,
+      "target_healthy_after": null,
+      "target_logs_excerpt": "",
+      "reproduction_command": "python -m crs replay --corpus reports\\phase4-local-rfc9113-validation-36894b31\\corpus --test-id h2-state-001 --host 127.0.0.1 --port 51604",
+      "timestamp": "2026-12-16T10:24:26.484014+00:00"
+    },
+    {
+      "test_id": "h2-state-002",
+      "test_name": "headers_on_even_client_stream_id",
+      "category": "http2-stream-state",
+      "objective": "HEADERS frame initiated by client using even stream_id=2.",
+      "expected_behavior": "Server rejects connection with GOAWAY PROTOCOL_ERROR.",
+      "target_endpoint": "127.0.0.1:51604",
+      "target_version": "local-fixture-docker-stopped",
+      "input_payload_file": "corpus/h2-state-002.bin",
+      "input_bytes_sent": 67,
+      "execution_outcome": "protocol_error",
+      "detection_classification": "expected_protocol_anomaly",
+      "duration_ms": 3.11,
+      "bytes_received": 35,
+      "http2_frames_received": [
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 1,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 7,
+          "type": "GOAWAY",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 8,
+          "last_stream_id": 0,
+          "error_code": 1
+        }
+      ],
+      "error_message": null,
+      "target_healthy_after": null,
+      "target_logs_excerpt": "",
+      "reproduction_command": "python -m crs replay --corpus reports\\phase4-local-rfc9113-validation-36894b31\\corpus --test-id h2-state-002 --host 127.0.0.1 --port 51604",
+      "timestamp": "2026-12-16T10:24:26.487509+00:00"
+    },
+    {
+      "test_id": "h2-state-003",
+      "test_name": "data_on_idle_stream",
+      "category": "http2-stream-state",
+      "objective": "DATA frame sent on idle stream_id=3 without prior HEADERS.",
+      "expected_behavior": "Server rejects connection with GOAWAY PROTOCOL_ERROR.",
+      "target_endpoint": "127.0.0.1:51604",
+      "target_version": "local-fixture-docker-stopped",
+      "input_payload_file": "corpus/h2-state-003.bin",
+      "input_bytes_sent": 51,
+      "execution_outcome": "protocol_error",
+      "detection_classification": "expected_protocol_anomaly",
+      "duration_ms": 25.72,
+      "bytes_received": 35,
+      "http2_frames_received": [
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 1,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 7,
+          "type": "GOAWAY",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 8,
+          "last_stream_id": 0,
+          "error_code": 1
+        }
+      ],
+      "error_message": null,
+      "target_healthy_after": null,
+      "target_logs_excerpt": "",
+      "reproduction_command": "python -m crs replay --corpus reports\\phase4-local-rfc9113-validation-36894b31\\corpus --test-id h2-state-003 --host 127.0.0.1 --port 51604",
+      "timestamp": "2026-12-16T10:24:26.513531+00:00"
+    },
+    {
+      "test_id": "h2-state-004",
+      "test_name": "window_update_zero_increment",
+      "category": "http2-stream-state",
+      "objective": "WINDOW_UPDATE frame with increment=0 on stream 0.",
+      "expected_behavior": "Server rejects connection with GOAWAY PROTOCOL_ERROR.",
+      "target_endpoint": "127.0.0.1:51604",
+      "target_version": "local-fixture-docker-stopped",
+      "input_payload_file": "corpus/h2-state-004.bin",
+      "input_bytes_sent": 46,
+      "execution_outcome": "protocol_error",
+      "detection_classification": "expected_protocol_anomaly",
+      "duration_ms": 15.35,
+      "bytes_received": 35,
+      "http2_frames_received": [
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 1,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 7,
+          "type": "GOAWAY",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 8,
+          "last_stream_id": 0,
+          "error_code": 1
+        }
+      ],
+      "error_message": null,
+      "target_healthy_after": null,
+      "target_logs_excerpt": "",
+      "reproduction_command": "python -m crs replay --corpus reports\\phase4-local-rfc9113-validation-36894b31\\corpus --test-id h2-state-004 --host 127.0.0.1 --port 51604",
+      "timestamp": "2026-12-16T10:24:26.529175+00:00"
+    },
+    {
+      "test_id": "h2-state-005",
+      "test_name": "window_update_overflow_max_int31",
+      "category": "http2-stream-state",
+      "objective": "WINDOW_UPDATE frame with increment=0x7FFFFFFF causing flow-control window > 2^31-1.",
+      "expected_behavior": "Server rejects connection with GOAWAY FLOW_CONTROL_ERROR.",
+      "target_endpoint": "127.0.0.1:51604",
+      "target_version": "local-fixture-docker-stopped",
+      "input_payload_file": "corpus/h2-state-005.bin",
+      "input_bytes_sent": 46,
+      "execution_outcome": "protocol_error",
+      "detection_classification": "expected_protocol_anomaly",
+      "duration_ms": 14.78,
+      "bytes_received": 35,
+      "http2_frames_received": [
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 1,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 7,
+          "type": "GOAWAY",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 8,
+          "last_stream_id": 0,
+          "error_code": 3
+        }
+      ],
+      "error_message": null,
+      "target_healthy_after": null,
+      "target_logs_excerpt": "",
+      "reproduction_command": "python -m crs replay --corpus reports\\phase4-local-rfc9113-validation-36894b31\\corpus --test-id h2-state-005 --host 127.0.0.1 --port 51604",
+      "timestamp": "2026-12-16T10:24:26.544147+00:00"
+    },
+    {
+      "test_id": "h2-state-006",
+      "test_name": "priority_self_dependency",
+      "category": "http2-stream-state",
+      "objective": "PRIORITY frame on stream 1 declaring dependency on itself (stream 1).",
+      "expected_behavior": "Server rejects stream/connection with PROTOCOL_ERROR.",
+      "target_endpoint": "127.0.0.1:51604",
+      "target_version": "local-fixture-docker-stopped",
+      "input_payload_file": "corpus/h2-state-006.bin",
+      "input_bytes_sent": 47,
+      "execution_outcome": "protocol_error",
+      "detection_classification": "expected_protocol_anomaly",
+      "duration_ms": 15.8,
+      "bytes_received": 35,
+      "http2_frames_received": [
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 1,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 7,
+          "type": "GOAWAY",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 8,
+          "last_stream_id": 0,
+          "error_code": 1
+        }
+      ],
+      "error_message": null,
+      "target_healthy_after": null,
+      "target_logs_excerpt": "",
+      "reproduction_command": "python -m crs replay --corpus reports\\phase4-local-rfc9113-validation-36894b31\\corpus --test-id h2-state-006 --host 127.0.0.1 --port 51604",
+      "timestamp": "2026-12-16T10:24:26.560121+00:00"
+    },
+    {
+      "test_id": "h2-state-007",
+      "test_name": "rst_stream_on_idle_stream",
+      "category": "http2-stream-state",
+      "objective": "RST_STREAM sent on idle stream_id=5 before stream creation.",
+      "expected_behavior": "Server rejects connection with GOAWAY PROTOCOL_ERROR.",
+      "target_endpoint": "127.0.0.1:51604",
+      "target_version": "local-fixture-docker-stopped",
+      "input_payload_file": "corpus/h2-state-007.bin",
+      "input_bytes_sent": 46,
+      "execution_outcome": "protocol_error",
+      "detection_classification": "expected_protocol_anomaly",
+      "duration_ms": 15.54,
+      "bytes_received": 35,
+      "http2_frames_received": [
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 1,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 7,
+          "type": "GOAWAY",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 8,
+          "last_stream_id": 0,
+          "error_code": 1
+        }
+      ],
+      "error_message": null,
+      "target_healthy_after": null,
+      "target_logs_excerpt": "",
+      "reproduction_command": "python -m crs replay --corpus reports\\phase4-local-rfc9113-validation-36894b31\\corpus --test-id h2-state-007 --host 127.0.0.1 --port 51604",
+      "timestamp": "2026-12-16T10:24:26.575819+00:00"
+    },
+    {
+      "test_id": "h2-mut-001",
+      "test_name": "seeded_unknown_frame_type_0xfe",
+      "category": "http2-frame-parsing",
+      "objective": "Seeded (seed=42) unknown HTTP/2 frame type 0xfe with 4-byte payload followed by valid GET on stream 1.",
+      "expected_behavior": "Server ignores unknown extension frame (RFC 9113 Sec 4.1) and serves stream 1.",
+      "target_endpoint": "127.0.0.1:51604",
+      "target_version": "local-fixture-docker-stopped",
+      "input_payload_file": "corpus/h2-mut-001.bin",
+      "input_bytes_sent": 80,
+      "execution_outcome": "pass",
+      "detection_classification": "clean_pass",
+      "duration_ms": 16.38,
+      "bytes_received": 28,
+      "http2_frames_received": [
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 0,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 4,
+          "type": "SETTINGS",
+          "flags": 1,
+          "stream_id": 0,
+          "length": 0
+        },
+        {
+          "type_code": 1,
+          "type": "HEADERS",
+          "flags": 5,
+          "stream_id": 1,
+          "length": 1
+        }
+      ],
+      "error_message": null,
+      "target_healthy_after": null,
+      "target_logs_excerpt": "",
+      "reproduction_command": "python -m crs replay --corpus reports\\phase4-local-rfc9113-validation-36894b31\\corpus --test-id h2-mut-001 --host 127.0.0.1 --port 51604",
+      "timestamp": "2026-12-16T10:24:26.592425+00:00"
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+[
+  {
+    "test_id": "h2-base-001",
+    "name": "valid_preface_and_settings",
+    "description": "Valid RFC 9113 connection preface + empty SETTINGS frame.",
+    "category": "http2-baseline",
+    "payload_hex": "505249202a20485454502f322e300d0a0d0a534d0d0a0d0a000000040000000000",
+    "expected_behavior": "Server sends SETTINGS frame and stays healthy.",
+    "payload_file": "h2-base-001.bin"
+  },
+  {
+    "test_id": "h2-base-002",
+    "name": "valid_get_request_stream_1",
+    "description": "Valid HTTP/2 GET / request using HPACK-encoded pseudo-headers on stream 1.",
+    "category": "http2-baseline",
+    "payload_hex": "505249202a20485454502f322e300d0a0d0a534d0d0a0d0a0000000400000000000000190105000000018286000a3a617574686f72697479096c6f63616c686f737484",
+    "expected_behavior": "Server responds with HEADERS (:status 200) and DATA on stream 1.",
+    "payload_file": "h2-base-002.bin"
+  },
+  {
+    "test_id": "h2-base-003",
+    "name": "valid_ping_roundtrip",
+    "description": "Valid 8-byte PING frame on stream 0 after SETTINGS.",
+    "category": "http2-baseline",
+    "payload_hex": "505249202a20485454502f322e300d0a0d0a534d0d0a0d0a00000004000000000000000806000000000070672d7365656421",
+    "expected_behavior": "Server responds with PING ACK carrying identical 8-byte payload.",
+    "payload_file": "h2-base-003.bin"
+  },
+  {
+    "test_id": "h2-frame-001",
+    "name": "settings_on_nonzero_stream",
+    "description": "SETTINGS frame with stream_id=1 (RFC 9113 Sec 6.5 violation).",
+    "category": "http2-frame-parsing",
+    "payload_hex": "505249202a20485454502f322e300d0a0d0a534d0d0a0d0a000000040000000000000000040000000001",
+    "expected_behavior": "Server rejects cleanly with GOAWAY PROTOCOL_ERROR.",
+    "payload_file": "h2-frame-001.bin"
+  },
+  {
+    "test_id": "h2-frame-002",
+    "name": "settings_invalid_length_5_bytes",
+    "description": "SETTINGS payload of 5 bytes (must be a multiple of 6 bytes).",
+    "category": "http2-frame-parsing",
+    "payload_hex": "505249202a20485454502f322e300d0a0d0a534d0d0a0d0a0000000400000000000000050400000000000001000001",
+    "expected_behavior": "Server rejects cleanly with GOAWAY FRAME_SIZE_ERROR.",
+    "payload_file": "h2-frame-002.bin"
+  },
+  {
+    "test_id": "h2-frame-003",
+    "name": "settings_ack_with_nonzero_payload",
+    "description": "SETTINGS frame with ACK flag set and 6-byte payload.",
+    "category": "http2-frame-parsing",
+    "payload_hex": "505249202a20485454502f322e300d0a0d0a534d0d0a0d0a000000040000000000000006040100000000000300000040",
+    "expected_behavior": "Server rejects cleanly with GOAWAY FRAME_SIZE_ERROR.",
+    "payload_file": "h2-frame-003.bin"
+  },
+  {
+    "test_id": "h2-frame-004",
+    "name": "ping_invalid_payload_length",
+    "description": "PING frame with 4-byte payload instead of required 8 bytes.",
+    "category": "http2-frame-parsing",
+    "payload_hex": "505249202a20485454502f322e300d0a0d0a534d0d0a0d0a00000004000000000000000406000000000031323334",
+    "expected_behavior": "Server rejects cleanly with GOAWAY FRAME_SIZE_ERROR.",
+    "payload_file": "h2-frame-004.bin"
+  },
+  {
+    "test_id": "h2-frame-005",
+    "name": "padded_data_pad_length_exceeds_payload",
+    "description": "DATA frame with PADDED flag where pad_length (20) exceeds total payload length (4).",
+    "category": "http2-frame-parsing",
+    "payload_hex": "505249202a20485454502f322e300d0a0d0a534d0d0a0d0a0000000400000000000000190104000000018286000a3a617574686f72697479096c6f63616c686f73748400000400090000000114616263",
+    "expected_behavior": "Server rejects cleanly with GOAWAY PROTOCOL_ERROR without buffer over-read.",
+    "payload_file": "h2-frame-005.bin"
+  },
+  {
+    "test_id": "h2-hpack-001",
+    "name": "hpack_invalid_index_zero",
+    "description": "HEADERS frame containing HPACK indexed header with index 0 (0x80).",
+    "category": "http2-hpack-parsing",
+    "payload_hex": "505249202a20485454502f322e300d0a0d0a534d0d0a0d0a00000004000000000000000101050000000180",
+    "expected_behavior": "Server rejects cleanly with GOAWAY COMPRESSION_ERROR.",
+    "payload_file": "h2-hpack-001.bin"
+  },
+  {
+    "test_id": "h2-hpack-002",
+    "name": "hpack_out_of_bounds_index",
+    "description": "HEADERS frame referencing HPACK index 9999 beyond static/dynamic table.",
+    "category": "http2-hpack-parsing",
+    "payload_hex": "505249202a20485454502f322e300d0a0d0a534d0d0a0d0a000000040000000000000003010500000001ff904d",
+    "expected_behavior": "Server rejects cleanly with GOAWAY COMPRESSION_ERROR.",
+    "payload_file": "h2-hpack-002.bin"
+  },
+  {
+    "test_id": "h2-hpack-003",
+    "name": "hpack_truncated_literal_value",
+    "description": "HEADERS frame with literal header declaring 60-byte value but only 3 bytes present.",
+    "category": "http2-hpack-parsing",
+    "payload_hex": "505249202a20485454502f322e300d0a0d0a534d0d0a0d0a00000004000000000000000a0105000000010004782d70673c616263",
+    "expected_behavior": "Server rejects cleanly with GOAWAY COMPRESSION_ERROR.",
+    "payload_file": "h2-hpack-003.bin"
+  },
+  {
+    "test_id": "h2-hpack-004",
+    "name": "hpack_duplicate_method_pseudo_header",
+    "description": "HEADERS frame sending duplicate :method pseudo-headers on stream 1.",
+    "category": "http2-hpack-parsing",
+    "payload_hex": "505249202a20485454502f322e300d0a0d0a534d0d0a0d0a00000004000000000000001a010500000001828286000a3a617574686f72697479096c6f63616c686f737484",
+    "expected_behavior": "Server rejects malformed request with RST_STREAM/GOAWAY PROTOCOL_ERROR.",
+    "payload_file": "h2-hpack-004.bin"
+  },
+  {
+    "test_id": "h2-hpack-005",
+    "name": "hpack_uppercase_header_name",
+    "description": "HEADERS frame with uppercase header name 'X-Upper-Test' (RFC 9113 Sec 8.2.1 violation).",
+    "category": "http2-hpack-parsing",
+    "payload_hex": "505249202a20485454502f322e300d0a0d0a534d0d0a0d0a0000000400000000000000290105000000018286000a3a617574686f72697479096c6f63616c686f737484000c582d55707065722d546573740131",
+    "expected_behavior": "Server rejects stream with PROTOCOL_ERROR.",
+    "payload_file": "h2-hpack-005.bin"
+  },
+  {
+    "test_id": "h2-hpack-006",
+    "name": "continuation_interrupted_by_ping",
+    "description": "HEADERS without END_HEADERS followed by PING instead of CONTINUATION.",
+    "category": "http2-hpack-parsing",
+    "payload_hex": "505249202a20485454502f322e300d0a0d0a534d0d0a0d0a0000000400000000000000190100000000018286000a3a617574686f72697479096c6f63616c686f7374840000080600000000003132333435363738",
+    "expected_behavior": "Server rejects connection with GOAWAY PROTOCOL_ERROR.",
+    "payload_file": "h2-hpack-006.bin"
+  },
+  {
+    "test_id": "h2-state-001",
+    "name": "headers_on_stream_zero",
+    "description": "HEADERS frame sent on connection stream 0.",
+    "category": "http2-stream-state",
+    "payload_hex": "505249202a20485454502f322e300d0a0d0a534d0d0a0d0a0000000400000000000000190105000000008286000a3a617574686f72697479096c6f63616c686f737484",
+    "expected_behavior": "Server rejects connection with GOAWAY PROTOCOL_ERROR.",
+    "payload_file": "h2-state-001.bin"
+  },
+  {
+    "test_id": "h2-state-002",
+    "name": "headers_on_even_client_stream_id",
+    "description": "HEADERS frame initiated by client using even stream_id=2.",
+    "category": "http2-stream-state",
+    "payload_hex": "505249202a20485454502f322e300d0a0d0a534d0d0a0d0a0000000400000000000000190105000000028286000a3a617574686f72697479096c6f63616c686f737484",
+    "expected_behavior": "Server rejects connection with GOAWAY PROTOCOL_ERROR.",
+    "payload_file": "h2-state-002.bin"
+  },
+  {
+    "test_id": "h2-state-003",
+    "name": "data_on_idle_stream",
+    "description": "DATA frame sent on idle stream_id=3 without prior HEADERS.",
+    "category": "http2-stream-state",
+    "payload_hex": "505249202a20485454502f322e300d0a0d0a534d0d0a0d0a00000004000000000000000900010000000369646c652d64617461",
+    "expected_behavior": "Server rejects connection with GOAWAY PROTOCOL_ERROR.",
+    "payload_file": "h2-state-003.bin"
+  },
+  {
+    "test_id": "h2-state-004",
+    "name": "window_update_zero_increment",
+    "description": "WINDOW_UPDATE frame with increment=0 on stream 0.",
+    "category": "http2-stream-state",
+    "payload_hex": "505249202a20485454502f322e300d0a0d0a534d0d0a0d0a00000004000000000000000408000000000000000000",
+    "expected_behavior": "Server rejects connection with GOAWAY PROTOCOL_ERROR.",
+    "payload_file": "h2-state-004.bin"
+  },
+  {
+    "test_id": "h2-state-005",
+    "name": "window_update_overflow_max_int31",
+    "description": "WINDOW_UPDATE frame with increment=0x7FFFFFFF causing flow-control window > 2^31-1.",
+    "category": "http2-stream-state",
+    "payload_hex": "505249202a20485454502f322e300d0a0d0a534d0d0a0d0a0000000400000000000000040800000000007fffffff",
+    "expected_behavior": "Server rejects connection with GOAWAY FLOW_CONTROL_ERROR.",
+    "payload_file": "h2-state-005.bin"
+  },
+  {
+    "test_id": "h2-state-006",
+    "name": "priority_self_dependency",
+    "description": "PRIORITY frame on stream 1 declaring dependency on itself (stream 1).",
+    "category": "http2-stream-state",
+    "payload_hex": "505249202a20485454502f322e300d0a0d0a534d0d0a0d0a0000000400000000000000050200000000010000000110",
+    "expected_behavior": "Server rejects stream/connection with PROTOCOL_ERROR.",
+    "payload_file": "h2-state-006.bin"
+  },
+  {
+    "test_id": "h2-state-007",
+    "name": "rst_stream_on_idle_stream",
+    "description": "RST_STREAM sent on idle stream_id=5 before stream creation.",
+    "category": "http2-stream-state",
+    "payload_hex": "505249202a20485454502f322e300d0a0d0a534d0d0a0d0a00000004000000000000000403000000000500000008",
+    "expected_behavior": "Server rejects connection with GOAWAY PROTOCOL_ERROR.",
+    "payload_file": "h2-state-007.bin"
+  },
+  {
+    "test_id": "h2-mut-001",
+    "name": "seeded_unknown_frame_type_0xfe",
+    "description": "Seeded (seed=42) unknown HTTP/2 frame type 0xfe with 4-byte payload followed by valid GET on stream 1.",
+    "category": "http2-frame-parsing",
+    "payload_hex": "505249202a20485454502f322e300d0a0d0a534d0d0a0d0a000000040000000000000004fe000000000006bd463e0000190105000000018286000a3a617574686f72697479096c6f63616c686f737484",
+    "expected_behavior": "Server ignores unknown extension frame (RFC 9113 Sec 4.1) and serves stream 1.",
+    "payload_file": "h2-mut-001.bin"
+  }
+]

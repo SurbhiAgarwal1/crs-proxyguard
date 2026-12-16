@@ -1,0 +1,19 @@
+# Local OSS-CRS compose file for testing crs-proxyguard via `oss-crs` CLI
+# Replace `/path/to/crs-proxyguard` with your local checkout path.
+# Usage (from upstream oss-crs directory):
+#   uv run oss-crs prepare --compose-file /path/to/crs-proxyguard/oss-crs/compose.local.yaml
+#   uv run oss-crs build-target --compose-file ... --fuzz-proj-path <oss-fuzz/projects/nginx>
+#   uv run oss-crs run --compose-file ... --fuzz-proj-path <oss-fuzz/projects/nginx> --target-harness http_request_fuzzer
+
+run_env: local
+docker_registry: local
+
+oss_crs_infra:
+  cpuset: "0-1"
+  memory: "4G"
+
+crs-proxyguard:
+  source:
+    local_path: /path/to/crs-proxyguard
+  cpuset: "2-3"
+  memory: "4G"
