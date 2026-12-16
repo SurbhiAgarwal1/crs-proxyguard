@@ -8,6 +8,33 @@
 
 `crs-proxyguard` separates **local vulnerability research** from **read-only demonstration viewing**:
 
+```mermaid
+flowchart TD
+    subgraph LOCAL["A. Local Isolated Research Environment (127.0.0.1 Only)"]
+        CLI["CLI / CampaignOrchestrator"]
+        ANA["NGINX HTTP/2 Analyzer (src/http/v2/)"]
+        GEN["HTTP/2 + HPACK Test-Case Generator"]
+        RUN["TcpFrameRunner & Health Monitor"]
+        NGX["Dockerized NGINX (1.27-alpine, h2c)"]
+        REP["reports/ (JSON, Markdown, .bin corpus)"]
+        LIB["LibCRSAdapter (libCRS submit / fetch)"]
+
+        CLI --> ANA
+        CLI --> GEN
+        GEN --> RUN
+        RUN -->|"127.0.0.1:18080 (h2c)"| NGX
+        NGX -->|"Frames + /healthz"| RUN
+        RUN --> REP
+        REP --> LIB
+    end
+
+    subgraph DEMO["B. Safe Read-Only Demonstration Environment (Dockerfile.demo)"]
+        SRV["crs demo-server (GET /health, /, /api/reports)"]
+    end
+
+    REP -.->|"Read-Only Saved Reports"| SRV
+```
+
 ```text
 ┌────────────────────────────────────────────────────────────────────────────┐
 │                   A. Local Isolated Research Environment                   │

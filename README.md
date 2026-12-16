@@ -4,7 +4,8 @@ A specialized Cyber Reasoning System (CRS) proof-of-concept targeting **NGINX HT
 
 ## Documentation
 
-- [Architecture](docs/architecture.md) — System design, environment separation, module responsibilities
+- [Mentorship Proposal](docs/proposal.md) — LFX OpenSSF OSS-CRS proposal, Mermaid architecture/sequence diagrams, and 12-week roadmap
+- [Architecture](docs/architecture.md) — System design, Mermaid diagram, environment separation, module responsibilities
 - [Deployment & Verification Guide](docs/deployment.md) — Local research setup, read-only demo container, and Cloud Run deployment instructions
 - [OSS-CRS Integration](docs/oss-crs-integration.md) — Verified upstream `ossf/oss-crs` lifecycle, `crs.yaml`, and `libCRS` contracts
 - [Vulnerability Research](docs/vulnerability-research.md) — NGINX CVE analysis and HTTP/2 primary class selection
