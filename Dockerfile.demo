@@ -1,0 +1,22 @@
+# Safe Read-Only Demonstration Container for crs-proxyguard
+# Exposes ONLY read-only campaign reports, evidence, and /health.
+# Does NOT include Docker CLI, NGINX target containers, or testing endpoints.
+FROM python:3.11-slim
+
+WORKDIR /app
+COPY pyproject.toml README.md ./
+COPY crs ./crs
+COPY oss-crs/crs.yaml ./oss-crs/crs.yaml
+COPY reports ./reports
+
+RUN pip install --no-cache-dir .
+
+ENV HOST=0.0.0.0
+ENV PORT=8080
+
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=3s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')" || exit 1
+
+CMD ["crs-proxyguard", "demo-server", "--reports-dir", "/app/reports", "--crs-yaml", "/app/oss-crs/crs.yaml"]
