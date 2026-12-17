@@ -1,6 +1,6 @@
 # crs-proxyguard
 
-A specialized Cyber Reasoning System (CRS) proof-of-concept targeting **NGINX HTTP/2** reverse-proxy security, built for the LFX OpenSSF OSS-CRS mentorship.
+A specialized Cyber Reasoning System (CRS) proof-of-concept targeting **NGINX HTTP/2** reverse-proxy security.
 
 ## Documentation
 
