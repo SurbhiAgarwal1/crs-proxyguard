@@ -5,7 +5,7 @@
 **Mentor:** Andrew Chin (`@azchin`)  
 **Proposed CRS:** `crs-proxyguard` (Specialized Reverse-Proxy Cyber Reasoning System)  
 **Primary Target:** NGINX (`src/http/v2/` — HTTP/2 Binary Framing, HPACK Header Parsing & Stream State Machine)  
-**Prototype Repository:** [https://github.com/SurbhiAgarwal1/xyz4](https://github.com/SurbhiAgarwal1/xyz4)
+**Prototype Repository:** [https://github.com/SurbhiAgarwal1/crs-proxyguard](https://github.com/SurbhiAgarwal1/crs-proxyguard)
 
 ---
 

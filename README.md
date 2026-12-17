@@ -2,6 +2,73 @@
 
 A specialized Cyber Reasoning System (CRS) proof-of-concept targeting **NGINX HTTP/2** reverse-proxy security.
 
+## Technical Architecture
+
+```mermaid
+flowchart LR
+    subgraph OSSCRS["OpenSSF OSS-CRS Boundary"]
+        CFG["oss-crs/crs.yaml<br/>build.hcl & compose.local.yaml<br/>(Schema-Verified)"]
+        ADAPT["LibCRSAdapter<br/>(submit / fetch / download)"]
+    end
+
+    subgraph PROTO["crs-proxyguard (Python 3.11+, 127.0.0.1 Only)"]
+        ANA["NginxHttp2Analyzer<br/>(src/http/v2/ C Graph)"]
+        GEN["Http2TestGenerator<br/>(RFC 7541 HPACK + 22 Cases)"]
+        RUN["TcpFrameRunner +<br/>/healthz Monitor"]
+        EVID["Structured Evidence<br/>(JSON / MD / .bin Corpus)"]
+        ANA --> GEN --> RUN --> EVID
+    end
+
+    subgraph TARGET["Isolated Local Target"]
+        NGX["Docker NGINX 1.27-alpine<br/>(h2c on 127.0.0.1:18080)"]
+    end
+
+    subgraph VIEW["Read-Only Verification"]
+        DEMO["crs demo-server<br/>(Dockerfile.demo, 405 on writes)"]
+        TEST["pytest Suite<br/>(26/26 Passing)"]
+    end
+
+    CFG --> PROTO
+    RUN -->|"22 HTTP/2 Frame Sequences"| NGX
+    NGX -->|"SETTINGS / GOAWAY / RST_STREAM"| RUN
+    EVID --> ADAPT
+    EVID -.-> DEMO
+
+    style OSSCRS fill:#d2e5ea,stroke:#0c3455,stroke-width:2px,color:#0c3455
+    style PROTO fill:#f4f8fa,stroke:#6897b8,stroke-width:2px,color:#0c3455
+    style TARGET fill:#fff4d0,stroke:#0c3455,stroke-width:2px,color:#0c3455
+    style VIEW fill:#0c3455,stroke:#0c3455,stroke-width:2px,color:#ffffff
+    style DEMO fill:#ffffff,stroke:#0c3455,color:#0c3455
+    style TEST fill:#ffffff,stroke:#0c3455,color:#0c3455
+```
+
+### Campaign Execution & OSS-CRS Lifecycle Flow
+
+```mermaid
+sequenceDiagram
+    participant User as Researcher / OSS-CRS
+    participant Orch as CampaignOrchestrator
+    participant Gen as Http2TestGenerator
+    participant Target as Docker NGINX (127.0.0.1)
+    participant LibCRS as LibCRSAdapter
+
+    User->>Orch: Start campaign (configs/default.yaml or oss-crs run)
+    Orch->>Gen: Generate deterministic HTTP/2 + HPACK suite (seed=42)
+    Gen-->>Orch: 22 binary test cases + corpus_manifest.json
+    Orch->>Target: Start isolated container & verify /healthz (200 OK)
+    loop For each TestCase
+        Orch->>Target: Send raw HTTP/2 frame sequence over h2c
+        Target-->>Orch: SETTINGS / HEADERS / PING / GOAWAY / RST_STREAM
+        Orch->>Target: Post-test /healthz health check
+    end
+    Orch->>Orch: Classify (clean_pass / expected_protocol_anomaly / confirmed)
+    Orch->>Orch: Write campaign_report.{json,md} & evidence.{json,md}
+    opt Running inside OSS-CRS container
+        Orch->>LibCRS: libCRS submit seed / pov / report
+    end
+    Orch->>Target: Stop & remove isolated container
+```
+
 ## Documentation
 
 - [Mentorship Proposal](docs/proposal.md) — LFX OpenSSF OSS-CRS proposal, Mermaid architecture/sequence diagrams, and 12-week roadmap
